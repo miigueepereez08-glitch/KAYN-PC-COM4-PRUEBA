@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYN · Editor PRO v16</title>
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{
+  --bg:#070809;
+  --panel:#111315;
+  --panel2:#171a1d;
+  --line:#2b3036;
+  --yellow:#ffc107;
+  --yellow2:#ffdd55;
+  --text:#f6f7f9;
+  --muted:#9aa3ad;
+  --left:280px;
+  --right:340px;
+  --top:74px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 25% 0%,rgba(255,193,7,.12),transparent 30%),linear-gradient(180deg,#0b0d0f,#050505)}
+.topbar{height:var(--top);display:grid;grid-template-columns:280px 1fr 260px;align-items:center;gap:14px;padding:10px 16px;background:linear-gradient(180deg,#0f1113,#090a0b);border-bottom:1px solid #272c32;box-shadow:0 10px 30px rgba(0,0,0,.42)}
+.brand{color:var(--yellow);font-weight:950;font-size:20px;letter-spacing:.4px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stat{background:linear-gradient(180deg,#171a1d,#111315);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:14px;color:#fff}
+.user{justify-self:end;border:1px solid #333941;background:#15181b;border-radius:999px;padding:10px 14px;font-weight:900}
+.app{height:calc(100vh - var(--top));display:grid;grid-template-columns:var(--left) 1fr var(--right)}
+.toolbox{background:linear-gradient(180deg,#111315,#08090a);border-right:1px solid #292e34;padding:14px;overflow:auto}
+.workspace{padding:14px;display:grid;grid-template-rows:auto 1fr 120px;gap:12px;min-width:0}
+.props{background:linear-gradient(180deg,#15181b,#0f1113);border-left:1px solid #2b3036;padding:16px;overflow:auto}
+.sectionTitle{font-size:11px;color:var(--muted);font-weight:950;letter-spacing:1.2px;margin:12px 0 8px}
+.tool{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#15181b;color:#fff;border:1px solid #2b3036;border-radius:10px;padding:11px 12px;margin-bottom:8px;font-weight:850;cursor:pointer}
+.tool:hover{border-color:#444b55;background:#1b1f23}
+.tool.active{background:linear-gradient(135deg,var(--yellow),var(--yellow2));color:#090909;border-color:var(--yellow)}
+.tool small{opacity:.75}
+.panel{background:linear-gradient(180deg,#15181b,#101214);border:1px solid #2a2f35;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.28)}
+.tabs{display:flex;gap:8px;padding:10px}
+.tabBtn{border:1px solid #303640;background:#191d21;color:#fff;border-radius:10px;padding:10px 13px;font-weight:900;cursor:pointer}
+.tabBtn.active{background:linear-gradient(135deg,var(--yellow),var(--yellow2));color:#090909;border-color:var(--yellow)}
+.viewArea{position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;padding:10px}
+.view.active{display:block}
+canvas{width:100%;height:100%;background:#090b0d;border:1px solid #2b3036;border-radius:12px;display:block}
+iframe{width:100%;height:100%;border:0;background:#090b0d;border-radius:12px}
+.bottom{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{padding:14px}.metric span{display:block;color:var(--muted);font-size:12px}.metric b{font-size:22px;color:var(--yellow)}
+label{display:block;color:var(--muted);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.35px;margin:10px 0 5px}
+input,select{width:100%;background:#0d0f11;border:1px solid #303640;color:#fff;border-radius:9px;padding:10px}
+.actionRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:1px solid #303640;background:#191d21;color:#fff;border-radius:9px;padding:10px 12px;font-weight:900;cursor:pointer}
+button.yellow{background:linear-gradient(135deg,var(--yellow),var(--yellow2));color:#090909;border-color:var(--yellow)}
+.propCard{border:1px solid #2b3036;border-radius:12px;padding:12px;background:#111315;margin-bottom:10px}
+.propCard h3{margin:0 0 8px;color:#fff}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:8px;border-bottom:1px solid #2b3036;text-align:left}.table th{color:var(--yellow);background:#0b0c0d}
+.back{color:var(--yellow);text-decoration:none;font-weight:900}
+@media(max-width:1023px){
+  html,body{overflow:auto}
+  .topbar{grid-template-columns:1fr;height:auto}.stats{grid-template-columns:repeat(2,1fr)}.app{display:block;height:auto}.toolbox,.props{border:0}.workspace{height:80vh}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">KAYN ANDAMIOS PRO</div>
+  <div class="stats">
+    <div class="stat"><span>Módulos</span><b id="statMods">0</b></div>
+    <div class="stat"><span>Área</span><b id="statArea">0 m²</b></div>
+    <div class="stat"><span>Niveles</span><b id="statLevels">0</b></div>
+    <div class="stat"><span>Modo</span><b id="statMode">2D</b></div>
+    <div class="stat"><span>Estado</span><b>Estable</b></div>
+  </div>
+  <div class="user"><a class="back" href="/index.html">← Volver</a></div>
+</header>
+
+<div class="app">
+  <aside class="toolbox">
+    <div class="sectionTitle">ESTRUCTURA</div>
+    <button class="tool active" data-type="modulo" onclick="setTool('modulo')">Módulo <small>M</small></button>
+    <button class="tool" data-type="marco" onclick="setTool('marco')">Marco <small>2m</small></button>
+    <button class="tool" data-type="medio" onclick="setTool('medio')">Medio marco <small>1m</small></button>
+    <button class="tool" data-type="paso" onclick="setTool('paso')">Marco de paso <small>Pórtico</small></button>
+    <button class="tool" data-type="diagonal" onclick="setTool('diagonal')">Diagonal <small>D</small></button>
+
+    <div class="sectionTitle">PLATAFORMAS</div>
+    <button class="tool" data-type="plataforma" onclick="setTool('plataforma')">Plataforma normal</button>
+    <button class="tool" data-type="escalera" onclick="setTool('escalera')">Plataforma escalera</button>
+    <button class="tool" data-type="rodapie" onclick="setTool('rodapie')">Rodapié</button>
+
+    <div class="sectionTitle">ACCIONES</div>
+    <button class="tool" onclick="addModule()">Añadir módulo</button>
+    <button class="tool" onclick="duplicateSelected()">Duplicar selección</button>
+    <button class="tool" onclick="deleteSelected()">Eliminar selección</button>
+    <button class="tool" onclick="saveProject()">Guardar proyecto</button>
+    <button class="tool" onclick="loadProject()">Cargar proyecto</button>
+
+    <div class="sectionTitle">GENERADOR</div>
+    <label>Largo total</label><input id="genLargo" type="number" value="12" step="0.01">
+    <label>Ancho</label><input id="genAncho" type="number" value="0.73" step="0.01">
+    <label>Alto</label><input id="genAlto" type="number" value="6" step="0.01">
+    <label>Módulo</label><input id="genModulo" type="number" value="3" step="0.01">
+    <div class="actionRow"><button class="yellow" onclick="generateByMeasures()">Generar</button></div>
+  </aside>
+
+  <main class="workspace">
+    <div class="panel tabs">
+      <button class="tabBtn active" onclick="showView('2d')">Plano 2D técnico</button>
+      <button class="tabBtn" onclick="showView('3d')">3D integrado</button>
+      <button class="tabBtn" onclick="showView('split')">2D + 3D</button>
+    </div>
+
+    <section class="panel viewArea">
+      <div id="view2d" class="view active"><canvas id="canvas2d" width="1400" height="820"></canvas></div>
+      <div id="view3d" class="view"><iframe src="/vista-3d.html" title="KAYN 3D integrado"></iframe></div>
+      <div id="viewSplit" class="view" style="grid-template-columns:1fr 1fr;gap:10px"><canvas id="canvasSplit" width="700" height="820"></canvas><iframe src="/vista-3d.html" title="KAYN 3D integrado"></iframe></div>
+    </section>
+
+    <section class="bottom">
+      <div class="panel metric"><span>Módulos</span><b id="mMods">0</b></div>
+      <div class="panel metric"><span>Superficie aprox.</span><b id="mArea">0 m²</b></div>
+      <div class="panel metric"><span>Piezas estimadas</span><b id="mPieces">0</b></div>
+      <div class="panel metric"><span>Elemento seleccionado</span><b id="mSel">Ninguno</b></div>
+    </section>
+  </main>
+
+  <aside class="props">
+    <div class="propCard">
+      <h3>Propiedades</h3>
+      <label>Tipo</label><select id="propTipo" onchange="updateSelectedFromProps()">
+        <option>modulo</option><option>marco</option><option>medio</option><option>paso</option><option>diagonal</option><option>plataforma</option><option>escalera</option><option>rodapie</option>
+      </select>
+      <label>Largo</label><input id="propLargo" type="number" step="0.01" onchange="updateSelectedFromProps()">
+      <label>Ancho</label><input id="propAncho" type="number" step="0.01" onchange="updateSelectedFromProps()">
+      <label>Niveles</label><input id="propNiveles" type="number" step="1" onchange="updateSelectedFromProps()">
+      <label>Posición X</label><input id="propX" type="number" step="0.5" onchange="updateSelectedFromProps()">
+      <label>Posición Y</label><input id="propY" type="number" step="0.5" onchange="updateSelectedFromProps()">
+      <div class="actionRow"><button class="yellow" onclick="updateSelectedFromProps()">Aplicar</button><button onclick="togglePaso()">Marco paso</button></div>
+    </div>
+
+    <div class="propCard">
+      <h3>Despiece en vivo</h3>
+      <div id="breakdown"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const PX=70, GRID=.5;
+let currentTool='modulo';
+let modules=[];
+let selected=null;
+let panX=120, panY=120, scale=1;
+let dragging=false, dragOff={x:0,y:0};
+const canvas=document.getElementById('canvas2d');
+const ctx=canvas.getContext('2d');
+const canvasSplit=document.getElementById('canvasSplit');
+const ctxSplit=canvasSplit.getContext('2d');
+
+function setTool(t){
+  currentTool=t;
+  document.querySelectorAll('.tool[data-type]').forEach(b=>b.classList.toggle('active',b.dataset.type===t));
+}
+function snap(v){return Math.round(v/GRID)*GRID}
+function screenToWorld(x,y,c=canvas){return {x:(x-panX)/(PX*scale), y:(y-panY)/(PX*scale)}}
+function worldToScreen(x,y){return {x:x*PX*scale+panX, y:y*PX*scale+panY}}
+function addModule(){
+  const last=modules[modules.length-1];
+  const x=last?last.x+last.largo:0;
+  modules.push({id:Date.now()+Math.random(),tipo:currentTool,x:snap(x),y:0,largo:3,ancho:.73,niveles:3,paso:currentTool==='paso',sistema:'Europeo'});
+  selected=modules[modules.length-1].id;
+  sync();
+}
+function generateByMeasures(){
+  const largo=parseFloat(document.getElementById('genLargo').value||12);
+  const ancho=parseFloat(document.getElementById('genAncho').value||.73);
+  const alto=parseFloat(document.getElementById('genAlto').value||6);
+  const mod=parseFloat(document.getElementById('genModulo').value||3);
+  const n=Math.max(1,Math.round(alto/2));
+  const c=Math.max(1,Math.ceil(largo/mod));
+  modules=[];
+  for(let i=0;i<c;i++){
+    const rest=largo-i*mod;
+    modules.push({id:Date.now()+Math.random()+i,tipo:'modulo',x:i*mod,y:0,largo:Math.min(mod,Math.max(.5,rest)),ancho,niveles:n,paso:false,sistema:'Europeo'});
+  }
+  selected=modules[0]?.id||null;
+  sync();
+}
+function duplicateSelected(){
+  const m=modules.find(a=>a.id===selected); if(!m)return;
+  const c={...m,id:Date.now()+Math.random(),x:m.x+m.largo};
+  modules.push(c); selected=c.id; sync();
+}
+function deleteSelected(){modules=modules.filter(m=>m.id!==selected);selected=null;sync()}
+function togglePaso(){const m=modules.find(a=>a.id===selected); if(m){m.paso=!m.paso;m.tipo=m.paso?'paso':m.tipo;sync();}}
+function saveProject(){localStorage.kaynEditorModulos=JSON.stringify({modules});alert('Proyecto guardado')}
+function loadProject(){try{const p=JSON.parse(localStorage.kaynEditorModulos||'{}');modules=p.modules||[];selected=modules[0]?.id||null;sync()}catch(e){}}
+function hit(wx,wy){
+  for(let i=modules.length-1;i>=0;i--){const m=modules[i]; if(wx>=m.x&&wx<=m.x+m.largo&&wy>=m.y&&wy<=m.y+m.ancho)return m}
+  return null;
+}
+function drawGrid(cctx,w,h){
+  cctx.clearRect(0,0,w,h);
+  cctx.fillStyle='#090b0d'; cctx.fillRect(0,0,w,h);
+  const step=PX*scale*GRID;
+  cctx.strokeStyle='#1e2329'; cctx.lineWidth=1;
+  for(let x=panX%step;x<w;x+=step){cctx.beginPath();cctx.moveTo(x,0);cctx.lineTo(x,h);cctx.stroke()}
+  for(let y=panY%step;y<h;y+=step){cctx.beginPath();cctx.moveTo(0,y);cctx.lineTo(w,y);cctx.stroke()}
+}
+function drawModule(cctx,m){
+  const p=worldToScreen(m.x,m.y), w=m.largo*PX*scale, h=m.ancho*PX*scale;
+  const sel=m.id===selected;
+  cctx.fillStyle=sel?'rgba(255,193,7,.25)':(m.paso?'rgba(255,193,7,.13)':'rgba(47,128,237,.13)');
+  cctx.strokeStyle=sel?'#ffc107':(m.paso?'#ffc107':'#2f80ed');
+  cctx.lineWidth=sel?4:2.5;
+  cctx.fillRect(p.x,p.y,w,h); cctx.strokeRect(p.x,p.y,w,h);
+
+  cctx.strokeStyle=m.tipo==='diagonal'?'#ffc107':'#8b949e';
+  cctx.lineWidth=2;
+  cctx.beginPath(); cctx.moveTo(p.x+6,p.y+h-6); cctx.lineTo(p.x+w-6,p.y+6); cctx.stroke();
+
+  if(m.paso){
+    cctx.setLineDash([10,6]); cctx.strokeStyle='#ffc107'; cctx.lineWidth=4;
+    cctx.strokeRect(p.x+10,p.y+10,w-20,h-20); cctx.setLineDash([]);
+  }
+  if(m.tipo==='escalera'){
+    cctx.strokeStyle='#ffdd55'; cctx.lineWidth=3;
+    for(let i=0;i<5;i++){let xx=p.x+15+i*(w-30)/5;cctx.beginPath();cctx.moveTo(xx,p.y+10);cctx.lineTo(xx+20,p.y+h-10);cctx.stroke();}
+  }
+  cctx.fillStyle='#fff'; cctx.font='bold 13px Arial';
+  cctx.fillText((m.paso?'PASO · ':'')+m.tipo+' '+m.largo.toFixed(2)+'m',p.x+8,p.y+20);
+}
+function drawAll(){
+  drawGrid(ctx,canvas.width,canvas.height); modules.forEach(m=>drawModule(ctx,m));
+  drawGrid(ctxSplit,canvasSplit.width,canvasSplit.height); modules.forEach(m=>drawModule(ctxSplit,m));
+}
+function calcBreakdown(){
+  const bd={};
+  const add=(k,q)=>bd[k]=(bd[k]||0)+Math.round(q);
+  modules.forEach(m=>{
+    const len=m.largo.toFixed(2)+' m', n=Number(m.niveles)||1;
+    if(m.paso)add('Marcos de paso '+len,1);
+    else add('Marcos europeos 2.00 m',2*n);
+    add('Plataformas '+len,n);
+    add('Diagonales '+len,n);
+    add('Barandillas '+len,n*2);
+    add('Rodapiés '+len,n);
+    add('Husillos / bases',2);
+  });
+  return bd;
+}
+function renderBreakdown(){
+  const bd=calcBreakdown(), rows=Object.entries(bd).sort((a,b)=>a[0].localeCompare(b[0]));
+  document.getElementById('breakdown').innerHTML='<table class="table"><tr><th>Pieza</th><th>Cant.</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';
+  document.getElementById('mPieces').textContent=rows.reduce((a,r)=>a+r[1],0);
+}
+function updateStats(){
+  const area=modules.reduce((a,m)=>a+m.largo*m.ancho*(m.niveles||1),0);
+  const maxN=modules.reduce((a,m)=>Math.max(a,m.niveles||1),0);
+  ['statMods','mMods'].forEach(id=>document.getElementById(id).textContent=modules.length);
+  ['statArea','mArea'].forEach(id=>document.getElementById(id).textContent=area.toFixed(2)+' m²');
+  document.getElementById('statLevels').textContent=maxN;
+  document.getElementById('mSel').textContent=selected?'Seleccionado':'Ninguno';
+}
+function renderProps(){
+  const m=modules.find(a=>a.id===selected);
+  if(!m)return;
+  document.getElementById('propTipo').value=m.tipo;
+  document.getElementById('propLargo').value=m.largo;
+  document.getElementById('propAncho').value=m.ancho;
+  document.getElementById('propNiveles').value=m.niveles;
+  document.getElementById('propX').value=m.x;
+  document.getElementById('propY').value=m.y;
+}
+function updateSelectedFromProps(){
+  const m=modules.find(a=>a.id===selected); if(!m)return;
+  m.tipo=document.getElementById('propTipo').value;
+  m.largo=parseFloat(document.getElementById('propLargo').value||m.largo);
+  m.ancho=parseFloat(document.getElementById('propAncho').value||m.ancho);
+  m.niveles=parseInt(document.getElementById('propNiveles').value||m.niveles);
+  m.x=parseFloat(document.getElementById('propX').value||m.x);
+  m.y=parseFloat(document.getElementById('propY').value||m.y);
+  m.paso=m.tipo==='paso'||m.paso;
+  sync();
+}
+function sync(){
+  localStorage.kaynEditorModulos=JSON.stringify({modules});
+  drawAll(); renderProps(); renderBreakdown(); updateStats();
+}
+function showView(v){
+  document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('statMode').textContent=v.toUpperCase();
+  if(v==='2d')document.getElementById('view2d').classList.add('active');
+  if(v==='3d')document.getElementById('view3d').classList.add('active');
+  if(v==='split'){const s=document.getElementById('viewSplit');s.style.display='grid';s.classList.add('active')}
+}
+function pos(e,c=canvas){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*(c.width/r.width),y:(e.clientY-r.top)*(c.height/r.height)}}
+canvas.addEventListener('pointerdown',e=>{const p=pos(e),w=screenToWorld(p.x,p.y),m=hit(w.x,w.y);if(m){selected=m.id;dragging=true;dragOff.x=w.x-m.x;dragOff.y=w.y-m.y;sync()}});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=pos(e),w=screenToWorld(p.x,p.y),m=modules.find(a=>a.id===selected);if(m){m.x=snap(w.x-dragOff.x);m.y=snap(w.y-dragOff.y);sync()}});
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.4,Math.min(2.8,scale*(e.deltaY<0?1.08:.92)));drawAll()},{passive:false});
+
+loadProject();
+if(!modules.length)generateByMeasures();
+sync();
+</script>
+</body>
+</html>
